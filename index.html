@@ -1148,12 +1148,8 @@
         </div>
         <input type="text" class="field" id="txMemo" placeholder="간단한 메모 (예: 편의점 커피, 점심)" style="margin-top:10px;">
         <div class="photo-row" style="margin-top:8px;">
-          <label class="photo-add-btn">
-            <span>📸 사진 찍기</span>
-            <input type="file" id="txCameraInput" accept="image/*" capture="environment" style="display:none;">
-          </label>
           <label class="photo-add-btn" style="border-color:var(--yellow-strong); background:var(--yellow-soft);">
-            <span>🖼️ 앨범에서 올리기</span>
+            <span>🖼️ 사진 올리기</span>
             <input type="file" id="txPhotoInput" accept="image/*" style="display:none;">
           </label>
           <div class="photo-preview-wrap" id="photoPreviewWrap">
@@ -1982,7 +1978,6 @@
     });
     e.target.value = "";
   }
-  document.getElementById("txCameraInput").onchange = handlePhotoSelected;
   document.getElementById("txPhotoInput").onchange = handlePhotoSelected;
 
   document.getElementById("photoPreviewImg").onclick = () => {
