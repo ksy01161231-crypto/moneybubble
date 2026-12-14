@@ -170,6 +170,34 @@
     display: flex;
   }
 
+  .collapse-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .collapse-btn {
+    width: 34px;
+    height: 30px;
+    border-radius: 10px;
+    border: 1.5px solid var(--yellow-border);
+    background: var(--yellow-soft);
+    color: var(--khaki-strong);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .collapse-body.collapsed {
+    display: none !important;
+  }
+
   .write-totals {
     display: flex;
     flex-wrap: wrap;
@@ -1280,13 +1308,18 @@
     </div>
 
     <div class="card" id="writeRecentCard" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div class="section-label" style="margin:0;">📋 방금 쓴 내역</div>
-        <div style="font-size:13px; font-weight:800; color:var(--khaki-strong);" id="writeCountBadge">0건</div>
+      <div class="collapse-head" data-collapse-target="writeRecentBody">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="section-label" style="margin:0;">📋 방금 쓴 내역</div>
+          <div style="font-size:13px; font-weight:800; color:var(--khaki-strong);" id="writeCountBadge">0건</div>
+        </div>
+        <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
       </div>
-      <div class="write-totals" id="writeTotalsBar"></div>
-      <div id="writeTxList" style="display:flex; flex-direction:column; gap:8px;"></div>
-      <div class="page-bar" id="writeTxPager" style="display:none;"></div>
+      <div class="collapse-body" id="writeRecentBody" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="write-totals" id="writeTotalsBar"></div>
+        <div id="writeTxList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div class="page-bar" id="writeTxPager" style="display:none;"></div>
+      </div>
     </div>
   </section>
 
@@ -1319,15 +1352,8 @@
     <div class="page-bar" id="listPager" style="display:none;"></div>
   </section>
 
-  <!-- 4. 요약 탭 (화살표로 넘기는 3개 페이지) -->
+  <!-- 4. 요약 탭 (한 화면에 다 보이고 카드마다 ▼/▲ 접기·펼치기) -->
   <section class="view" id="view-summary">
-    <div class="summary-pager">
-      <button type="button" class="summary-arrow" id="summaryPrevBtn" aria-label="이전 요약">◀</button>
-      <div class="summary-slide-title" id="summarySlideTitle">💰 지갑 · 결제수단 (1 / 3)</div>
-      <button type="button" class="summary-arrow" id="summaryNextBtn" aria-label="다음 요약">▶</button>
-    </div>
-
-    <div class="summary-slide active" id="summarySlide0">
     <div class="wallet-hero">
       <div class="summary-grid">
         <div class="sum-box in">
@@ -1367,41 +1393,56 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="section-label">💳 결제수단별 지출</div>
-      <div class="method-grid" id="methodSummary"></div>
-    </div>
-    </div>
-
-    <div class="summary-slide" id="summarySlide1">
     <div class="insight-banner" id="insightBanner">💡 이번 달 기록을 쌓으면 소비 패턴을 바로 알려 드려요!</div>
 
-    <div class="card">
-      <div class="section-label">📊 어디에 제일 많이 썼을까?</div>
-      <div class="cat-bar-list" id="catSummary"></div>
-    </div>
-    </div>
-
-    <div class="summary-slide" id="summarySlide2">
     <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-      <div class="section-label" style="margin:0;">📝 이번 달 메모</div>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <textarea class="field" id="summaryNoteInput" rows="3" placeholder="글자 수 제한 없이 편하게 메모해 두세요! (예: 이번 달 커피 값 줄이기)" style="padding:10px 12px; font-size:15px; resize:vertical; line-height:1.45;"></textarea>
-        <button type="button" class="btn-save-small" id="addSummaryNoteBtn" style="padding:10px 15px; font-size:15px;">📝 메모 추가하기</button>
+      <div class="collapse-head" data-collapse-target="methodBody">
+        <div class="section-label" style="margin:0;">💳 결제수단별 지출</div>
+        <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
       </div>
-      <div id="summaryNotesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="collapse-body" id="methodBody">
+        <div class="method-grid" id="methodSummary"></div>
+      </div>
     </div>
 
     <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-      <div class="section-label" style="margin:0;">💾 내 기록 백업하기</div>
-      <div class="backup-row">
-        <button class="backup-btn" id="exportBtn">내보내기 (저장)</button>
-        <label class="backup-btn sky" style="cursor:pointer;">
-          불러오기
-          <input type="file" id="importInput" accept=".json,application/json" style="display:none;">
-        </label>
+      <div class="collapse-head" data-collapse-target="catBody">
+        <div class="section-label" style="margin:0;">📊 어디에 제일 많이 썼을까?</div>
+        <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
+      </div>
+      <div class="collapse-body" id="catBody">
+        <div class="cat-bar-list" id="catSummary"></div>
       </div>
     </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="collapse-head" data-collapse-target="noteBody">
+        <div class="section-label" style="margin:0;">📝 이번 달 메모</div>
+        <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
+      </div>
+      <div class="collapse-body" id="noteBody" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <textarea class="field" id="summaryNoteInput" rows="3" placeholder="글자 수 제한 없이 편하게 메모해 두세요! (예: 이번 달 커피 값 줄이기)" style="padding:10px 12px; font-size:15px; resize:vertical; line-height:1.45;"></textarea>
+          <button type="button" class="btn-save-small" id="addSummaryNoteBtn" style="padding:10px 15px; font-size:15px;">📝 메모 추가하기</button>
+        </div>
+        <div id="summaryNotesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="collapse-head" data-collapse-target="backupBody">
+        <div class="section-label" style="margin:0;">💾 내 기록 백업하기</div>
+        <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
+      </div>
+      <div class="collapse-body" id="backupBody">
+        <div class="backup-row">
+          <button class="backup-btn" id="exportBtn">내보내기 (저장)</button>
+          <label class="backup-btn sky" style="cursor:pointer;">
+            불러오기
+            <input type="file" id="importInput" accept=".json,application/json" style="display:none;">
+          </label>
+        </div>
+      </div>
     </div>
   </section>
 </div>
@@ -2235,30 +2276,16 @@
     pagerEl.appendChild(nextBtn);
   }
 
-  const SUMMARY_TITLES = [
-    "💰 지갑 · 결제수단 (1 / 3)",
-    "📊 소비 분석 (2 / 3)",
-    "📝 메모 · 💾 백업 (3 / 3)"
-  ];
-  let summarySlideIdx = 0;
-
-  function renderSummaryPager() {
-    for (let i = 0; i < 3; i++) {
-      const el = document.getElementById("summarySlide" + i);
-      if (el) el.classList.toggle("active", i === summarySlideIdx);
-    }
-    const titleEl = document.getElementById("summarySlideTitle");
-    if (titleEl) titleEl.textContent = SUMMARY_TITLES[summarySlideIdx];
-  }
-
-  document.getElementById("summaryPrevBtn").onclick = () => {
-    summarySlideIdx = (summarySlideIdx + 2) % 3;
-    renderSummaryPager();
-  };
-  document.getElementById("summaryNextBtn").onclick = () => {
-    summarySlideIdx = (summarySlideIdx + 1) % 3;
-    renderSummaryPager();
-  };
+  document.querySelectorAll(".collapse-head").forEach(head => {
+    head.onclick = () => {
+      const targetId = head.getAttribute("data-collapse-target");
+      const body = targetId ? document.getElementById(targetId) : null;
+      const btn = head.querySelector(".collapse-btn");
+      if (!body) return;
+      const collapsed = body.classList.toggle("collapsed");
+      if (btn) btn.textContent = collapsed ? "▼" : "▲";
+    };
+  });
 
   function renderAll() {
     syncDecadeFromYear();
@@ -2269,7 +2296,6 @@
     renderList();
     renderSummary();
     renderNotes();
-    renderSummaryPager();
   }
 
   function switchTab(target) {
