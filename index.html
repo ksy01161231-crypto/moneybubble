@@ -100,9 +100,9 @@
   }
 
   .brand-badge {
-    width: 34px;
-    height: 34px;
-    border-radius: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
     background: linear-gradient(135deg, var(--yellow), var(--khaki));
     display: grid;
     place-items: center;
@@ -112,7 +112,7 @@
 
   .brand-title {
     font-family: var(--font-title);
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 700;
     white-space: nowrap;
     flex-shrink: 0;
@@ -169,11 +169,11 @@
   .month-bar {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     background: var(--card);
     border: 1.5px solid var(--yellow-border);
     border-radius: 999px;
-    padding: 3px 6px;
+    padding: 3px 5px;
     box-shadow: var(--shadow);
     flex-shrink: 0;
   }
@@ -182,10 +182,10 @@
     border: none;
     background: var(--yellow-soft);
     color: var(--khaki-strong);
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     display: grid;
@@ -194,8 +194,8 @@
 
   .month-label {
     font-family: var(--font-title);
-    font-size: 14px;
-    padding: 0 3px;
+    font-size: 13px;
+    padding: 0 2px;
     white-space: nowrap;
   }
 
@@ -1437,8 +1437,15 @@
     return y + ". " + m + ". " + d + ". (" + WEEK_KO[dow] + ")";
   }
 
+  function formatCompactDateLabel(ds) {
+    const p = ds.split("-");
+    const y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    return y + "." + m + "." + d + "(" + WEEK_KO[dow] + ")";
+  }
+
   function renderHeaderAndSummary() {
-    document.getElementById("monthLabel").textContent = formatDateLabel(selectedDate) + " ▾";
+    document.getElementById("monthLabel").textContent = formatCompactDateLabel(selectedDate) + "▾";
     document.getElementById("txDateLabel").textContent = formatDateLabel(selectedDate);
     const txs = getMonthTx();
     let totalIn = 0, totalOut = 0;
