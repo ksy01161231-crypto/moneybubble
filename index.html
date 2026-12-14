@@ -1832,7 +1832,11 @@
     if (txs.length === 0) {
       const empty = document.createElement("div");
       empty.className = "card empty";
-      empty.textContent = "아직 기록이 없어요. 쓰기 탭에서 첫 내역을 적어 보세요!";
+      empty.style.display = "flex";
+      empty.style.flexDirection = "column";
+      empty.style.alignItems = "center";
+      empty.style.gap = "8px";
+      empty.innerHTML = GOLD_PIG_SVG + '<div>아직 기록이 없어요. 쓰기 탭에서 첫 내역을 적어 보세요!</div>';
       container.appendChild(empty);
       return;
     }
@@ -2012,6 +2016,23 @@
   const WRITE_PAGE_SIZE = 4;
   let writePage = 1;
 
+  const GOLD_PIG_SVG =
+    '<svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">' +
+    '<circle cx="36" cy="38" r="28" fill="#FFF7D6"/>' +
+    '<ellipse cx="36" cy="40" rx="19" ry="15" fill="#FFD147" stroke="#C98A00" stroke-width="2.2"/>' +
+    '<path d="M23 28L19 20L28 24Z" fill="#FFD147" stroke="#C98A00" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M49 28L53 20L44 24Z" fill="#FFD147" stroke="#C98A00" stroke-width="2" stroke-linejoin="round"/>' +
+    '<rect x="24" y="51" width="5" height="6" rx="2.5" fill="#F2B705" stroke="#C98A00" stroke-width="1.8"/>' +
+    '<rect x="43" y="51" width="5" height="6" rx="2.5" fill="#F2B705" stroke="#C98A00" stroke-width="1.8"/>' +
+    '<ellipse cx="53" cy="40" rx="5.5" ry="4.5" fill="#FFE680" stroke="#C98A00" stroke-width="2"/>' +
+    '<circle cx="51.8" cy="39.5" r="1" fill="#8C5E00"/><circle cx="54.2" cy="39.5" r="1" fill="#8C5E00"/>' +
+    '<circle cx="44" cy="35" r="2" fill="#4A3200"/>' +
+    '<rect x="30" y="27" width="12" height="3.2" rx="1.6" fill="#8C5E00"/>' +
+    '<circle cx="36" cy="19" r="5.5" fill="#FFE066" stroke="#C98A00" stroke-width="1.8"/>' +
+    '<path d="M36 16.5V21.5M34 19H38" stroke="#8C5E00" stroke-width="1.5" stroke-linecap="round"/>' +
+    '<circle cx="17" cy="24" r="2.2" fill="#FFD147"/><circle cx="57" cy="22" r="2" fill="#FFB703"/>' +
+    '</svg>';
+
   function renderWriteRecent() {
     const txs = loadAllTx()
       .filter(t => t.date === selectedDate)
@@ -2041,11 +2062,12 @@
     if (txs.length === 0) {
       pagerEl.style.display = "none";
       const empty = document.createElement("div");
-      empty.style.fontSize = "14px";
-      empty.style.color = "var(--muted)";
-      empty.style.textAlign = "center";
-      empty.style.padding = "10px 0";
-      empty.textContent = "이 날 아직 쓴 내역이 없어요. 위에서 적으면 여기 바로 보여요!";
+      empty.style.display = "flex";
+      empty.style.flexDirection = "column";
+      empty.style.alignItems = "center";
+      empty.style.gap = "8px";
+      empty.style.padding = "14px 0";
+      empty.innerHTML = GOLD_PIG_SVG + '<div style="font-size:14px; color:var(--muted); text-align:center;">이 날 아직 쓴 내역이 없어요. 황금 돼지처럼 꽉 채워 보세요!</div>';
       listEl.appendChild(empty);
       return;
     }
