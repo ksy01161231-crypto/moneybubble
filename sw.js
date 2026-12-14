@@ -1,5 +1,5 @@
 /* 머니버블 service worker: network first, cache fallback (offline ready) */
-const CACHE_NAME = "moneybubble-v4";
+const CACHE_NAME = "moneybubble-v5";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
