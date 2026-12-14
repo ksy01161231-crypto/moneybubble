@@ -1266,6 +1266,7 @@
   <section class="view" id="view-list">
     <div class="filter-strip" id="filterChips"></div>
     <div id="txListContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
+    <div class="page-bar" id="listPager" style="display:none;"></div>
   </section>
 
   <!-- 4. 요약 탭 (한눈에 보는 입금/출금/목표/결제수단/분류) -->
@@ -1808,6 +1809,9 @@
     document.getElementById("calModalBackdrop").classList.remove("open");
   }
 
+  const LIST_PAGE_SIZE = 4;
+  let listPage = 1;
+
   function renderList() {
     const fWrap = document.getElementById("filterChips");
     fWrap.innerHTML = "";
@@ -1815,7 +1819,7 @@
       const b = document.createElement("button");
       b.className = "chip" + (activeFilter === f ? " active pink" : "");
       b.textContent = f;
-      b.onclick = () => { activeFilter = f; renderList(); };
+      b.onclick = () => { activeFilter = f; listPage = 1; renderList(); };
       fWrap.appendChild(b);
     }
 
@@ -1827,9 +1831,12 @@
     else if (activeFilter === "🏦 계좌이체만") txs = txs.filter(t => t.method === "🏦 계좌이체");
 
     const container = document.getElementById("txListContainer");
+    const pagerEl = document.getElementById("listPager");
     container.innerHTML = "";
+    if (pagerEl) pagerEl.innerHTML = "";
 
     if (txs.length === 0) {
+      if (pagerEl) pagerEl.style.display = "none";
       const empty = document.createElement("div");
       empty.className = "card empty";
       empty.style.display = "flex";
@@ -1841,8 +1848,14 @@
       return;
     }
 
+    const totalPages = Math.ceil(txs.length / LIST_PAGE_SIZE);
+    if (listPage > totalPages) listPage = totalPages;
+    if (listPage < 1) listPage = 1;
+    const start = (listPage - 1) * LIST_PAGE_SIZE;
+    const pageTxs = txs.slice(start, start + LIST_PAGE_SIZE);
+
     const byDate = {};
-    for (const t of txs) {
+    for (const t of pageTxs) {
       if (!byDate[t.date]) byDate[t.date] = [];
       byDate[t.date].push(t);
     }
@@ -1873,10 +1886,29 @@
       group.appendChild(head);
 
       for (const item of byDate[d]) {
-        group.appendChild(buildTxRow(item, renderList));
+        group.appendChild(buildTxRow(item, renderAll));
       }
 
       container.appendChild(group);
+    }
+
+    if (pagerEl) {
+      if (totalPages > 1) {
+        pagerEl.style.display = "flex";
+        for (let p = 1; p <= totalPages; p++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "page-box" + (p === listPage ? " active" : "");
+          btn.textContent = String(p);
+          btn.onclick = () => {
+            listPage = p;
+            renderList();
+          };
+          pagerEl.appendChild(btn);
+        }
+      } else {
+        pagerEl.style.display = "none";
+      }
     }
   }
 
