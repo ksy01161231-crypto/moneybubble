@@ -1955,44 +1955,40 @@
     }
 
     if (pagerEl) {
-      if (totalPages > 1) {
-        pagerEl.style.display = "flex";
-        const prevBtn = document.createElement("button");
-        prevBtn.type = "button";
-        prevBtn.className = "page-box";
-        prevBtn.textContent = "◀";
-        prevBtn.setAttribute("aria-label", "이전 페이지");
-        prevBtn.onclick = () => {
-          listPage = listPage > 1 ? listPage - 1 : totalPages;
-          renderList();
-        };
-        pagerEl.appendChild(prevBtn);
+      pagerEl.style.display = "flex";
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "summary-arrow";
+      prevBtn.textContent = "◀";
+      prevBtn.setAttribute("aria-label", "이전 페이지");
+      prevBtn.onclick = () => {
+        if (totalPages <= 1) return;
+        listPage = listPage > 1 ? listPage - 1 : totalPages;
+        renderList();
+      };
+      pagerEl.appendChild(prevBtn);
 
-        for (let p = 1; p <= totalPages; p++) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "page-box" + (p === listPage ? " active" : "");
-          btn.textContent = String(p);
-          btn.onclick = () => {
-            listPage = p;
-            renderList();
-          };
-          pagerEl.appendChild(btn);
-        }
+      const info = document.createElement("span");
+      info.style.fontFamily = "var(--font-title)";
+      info.style.fontSize = "15px";
+      info.style.fontWeight = "700";
+      info.style.color = "var(--khaki-strong)";
+      info.style.minWidth = "56px";
+      info.style.textAlign = "center";
+      info.textContent = listPage + " / " + totalPages;
+      pagerEl.appendChild(info);
 
-        const nextBtn = document.createElement("button");
-        nextBtn.type = "button";
-        nextBtn.className = "page-box";
-        nextBtn.textContent = "▶";
-        nextBtn.setAttribute("aria-label", "다음 페이지");
-        nextBtn.onclick = () => {
-          listPage = listPage < totalPages ? listPage + 1 : 1;
-          renderList();
-        };
-        pagerEl.appendChild(nextBtn);
-      } else {
-        pagerEl.style.display = "none";
-      }
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "summary-arrow";
+      nextBtn.textContent = "▶";
+      nextBtn.setAttribute("aria-label", "다음 페이지");
+      nextBtn.onclick = () => {
+        if (totalPages <= 1) return;
+        listPage = listPage < totalPages ? listPage + 1 : 1;
+        renderList();
+      };
+      pagerEl.appendChild(nextBtn);
     }
   }
 
@@ -2203,44 +2199,40 @@
       listEl.appendChild(buildTxRow(item, renderAll));
     }
 
-    if (totalPages > 1) {
-      pagerEl.style.display = "flex";
-      const prevBtn = document.createElement("button");
-      prevBtn.type = "button";
-      prevBtn.className = "page-box";
-      prevBtn.textContent = "◀";
-      prevBtn.setAttribute("aria-label", "이전 페이지");
-      prevBtn.onclick = () => {
-        writePage = writePage > 1 ? writePage - 1 : totalPages;
-        renderWriteRecent();
-      };
-      pagerEl.appendChild(prevBtn);
+    pagerEl.style.display = "flex";
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "summary-arrow";
+    prevBtn.textContent = "◀";
+    prevBtn.setAttribute("aria-label", "이전 페이지");
+    prevBtn.onclick = () => {
+      if (totalPages <= 1) return;
+      writePage = writePage > 1 ? writePage - 1 : totalPages;
+      renderWriteRecent();
+    };
+    pagerEl.appendChild(prevBtn);
 
-      for (let p = 1; p <= totalPages; p++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "page-box" + (p === writePage ? " active" : "");
-        btn.textContent = String(p);
-        btn.onclick = () => {
-          writePage = p;
-          renderWriteRecent();
-        };
-        pagerEl.appendChild(btn);
-      }
+    const info = document.createElement("span");
+    info.style.fontFamily = "var(--font-title)";
+    info.style.fontSize = "15px";
+    info.style.fontWeight = "700";
+    info.style.color = "var(--khaki-strong)";
+    info.style.minWidth = "56px";
+    info.style.textAlign = "center";
+    info.textContent = writePage + " / " + totalPages;
+    pagerEl.appendChild(info);
 
-      const nextBtn = document.createElement("button");
-      nextBtn.type = "button";
-      nextBtn.className = "page-box";
-      nextBtn.textContent = "▶";
-      nextBtn.setAttribute("aria-label", "다음 페이지");
-      nextBtn.onclick = () => {
-        writePage = writePage < totalPages ? writePage + 1 : 1;
-        renderWriteRecent();
-      };
-      pagerEl.appendChild(nextBtn);
-    } else {
-      pagerEl.style.display = "none";
-    }
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "summary-arrow";
+    nextBtn.textContent = "▶";
+    nextBtn.setAttribute("aria-label", "다음 페이지");
+    nextBtn.onclick = () => {
+      if (totalPages <= 1) return;
+      writePage = writePage < totalPages ? writePage + 1 : 1;
+      renderWriteRecent();
+    };
+    pagerEl.appendChild(nextBtn);
   }
 
   const SUMMARY_TITLES = [
