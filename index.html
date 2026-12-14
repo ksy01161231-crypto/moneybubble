@@ -1420,7 +1420,7 @@
       </div>
     </div>
 
-    <div class="insight-banner" id="insightBanner">💡 이번 달 기록을 쌓으면 소비 패턴을 바로 알려 드려요!</div>
+    <div class="insight-banner" id="insightBanner" style="font-size:13.5px;">💡 기록을 쌓으면 소비 패턴을 바로 알려 드려요!</div>
 
     <div class="card" data-collapse-art="pig" style="display:flex; flex-direction:column; gap:10px;">
       <div class="collapse-head" data-collapse-target="methodBody">
@@ -1989,7 +1989,7 @@
       empty.style.flexDirection = "column";
       empty.style.alignItems = "center";
       empty.style.gap = "8px";
-      empty.innerHTML = GOLD_PIG_SVG + '<div>아직 기록이 없어요. 쓰기 탭에서 첫 내역을 적어 보세요!</div>';
+      empty.innerHTML = GOLD_PIG_SVG + '<div style="font-size:14px;">아직 기록이 없어요. 첫 내역을 적어 보세요!</div>';
       container.appendChild(empty);
       return;
     }
@@ -2093,7 +2093,7 @@
     const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
     const insightEl = document.getElementById("insightBanner");
     if (entries.length === 0) {
-      insightEl.textContent = "💡 이번 달 기록을 쌓으면 소비 패턴을 바로 알려 드려요!";
+      insightEl.textContent = "💡 기록을 쌓으면 소비 패턴을 바로 알려 드려요!";
       const empty = document.createElement("div");
       empty.className = "empty";
       empty.style.padding = "12px 0";
@@ -2250,7 +2250,7 @@
       empty.style.alignItems = "center";
       empty.style.gap = "8px";
       empty.style.padding = "14px 0";
-      empty.innerHTML = GOLD_PIG_SVG + '<div style="font-size:14px; color:var(--muted); text-align:center;">이 날 아직 쓴 내역이 없어요. 황금 돼지처럼 꽉 채워 보세요!</div>';
+      empty.innerHTML = GOLD_PIG_SVG + '<div style="font-size:14px; color:var(--muted); text-align:center;">이 날 쓴 내역이 없어요. 황금 돼지를 채워 보세요!</div>';
       listEl.appendChild(empty);
       return;
     }
