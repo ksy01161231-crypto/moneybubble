@@ -76,6 +76,64 @@
     background-size: 16px 16px;
   }
 
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(28px + env(safe-area-inset-top, 0px));
+    background: var(--bg);
+    z-index: 90;
+    pointer-events: none;
+  }
+
+  .page-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .page-box {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--yellow-border);
+    background: #fff;
+    color: var(--khaki-strong);
+    font-family: var(--font-title);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .page-box.active {
+    background: linear-gradient(135deg, var(--khaki), var(--khaki-strong));
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .write-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--yellow-soft);
+    border: 1.5px solid var(--yellow-border);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #11130e;
+    justify-content: space-between;
+  }
+
   .app {
     max-width: 760px;
     margin: 0 auto;
@@ -1170,6 +1228,16 @@
 
       <button class="submit-btn" id="saveTxBtn">✨ 가계부에 기록하기</button>
     </div>
+
+    <div class="card" id="writeRecentCard" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div class="section-label" style="margin:0;">📋 방금 쓴 내역</div>
+        <div style="font-size:13px; font-weight:800; color:var(--khaki-strong);" id="writeCountBadge">0건</div>
+      </div>
+      <div class="write-totals" id="writeTotalsBar"></div>
+      <div id="writeTxList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="page-bar" id="writeTxPager" style="display:none;"></div>
+    </div>
   </section>
 
   <!-- 사진 크게 보기 팝업 -->
@@ -1941,11 +2009,81 @@
     }
   }
 
+  const WRITE_PAGE_SIZE = 4;
+  let writePage = 1;
+
+  function renderWriteRecent() {
+    const txs = loadAllTx()
+      .filter(t => t.date === selectedDate)
+      .sort((a, b) => String(b.id).localeCompare(String(a.id)));
+    const monthTxs = getMonthTx();
+    let mIn = 0, mOut = 0;
+    for (const t of monthTxs) {
+      if (t.type === "in") mIn += Number(t.amount || 0);
+      else mOut += Number(t.amount || 0);
+    }
+    const mNet = mIn - mOut;
+
+    const totalsEl = document.getElementById("writeTotalsBar");
+    if (totalsEl) {
+      totalsEl.textContent =
+        "이번 달 총합: 입금 +" + won(mIn) + " · 출금 -" + won(mOut) + " · 남은 돈 " + (mNet >= 0 ? "+" : "-") + won(Math.abs(mNet));
+    }
+    const badgeEl = document.getElementById("writeCountBadge");
+    if (badgeEl) badgeEl.textContent = txs.length + "건";
+
+    const listEl = document.getElementById("writeTxList");
+    const pagerEl = document.getElementById("writeTxPager");
+    if (!listEl || !pagerEl) return;
+    listEl.innerHTML = "";
+    pagerEl.innerHTML = "";
+
+    if (txs.length === 0) {
+      pagerEl.style.display = "none";
+      const empty = document.createElement("div");
+      empty.style.fontSize = "14px";
+      empty.style.color = "var(--muted)";
+      empty.style.textAlign = "center";
+      empty.style.padding = "10px 0";
+      empty.textContent = "이 날 아직 쓴 내역이 없어요. 위에서 적으면 여기 바로 보여요!";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    const totalPages = Math.ceil(txs.length / WRITE_PAGE_SIZE);
+    if (writePage > totalPages) writePage = totalPages;
+    if (writePage < 1) writePage = 1;
+    const start = (writePage - 1) * WRITE_PAGE_SIZE;
+    const pageItems = txs.slice(start, start + WRITE_PAGE_SIZE);
+
+    for (const item of pageItems) {
+      listEl.appendChild(buildTxRow(item, renderAll));
+    }
+
+    if (totalPages > 1) {
+      pagerEl.style.display = "flex";
+      for (let p = 1; p <= totalPages; p++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "page-box" + (p === writePage ? " active" : "");
+        btn.textContent = String(p);
+        btn.onclick = () => {
+          writePage = p;
+          renderWriteRecent();
+        };
+        pagerEl.appendChild(btn);
+      }
+    } else {
+      pagerEl.style.display = "none";
+    }
+  }
+
   function renderAll() {
     syncDecadeFromYear();
     renderHeaderAndSummary();
     renderFormChips();
     renderCalendar();
+    renderWriteRecent();
     renderList();
     renderSummary();
     renderNotes();
@@ -2112,6 +2250,7 @@
     document.getElementById("txMemo").value = "";
     pendingPhotoData = "";
     document.getElementById("photoPreviewWrap").classList.remove("show");
+    writePage = 1;
     saveDraft();
     renderAll();
     showToast("가계부에 기록되었어요! ✨");
