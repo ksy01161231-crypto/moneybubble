@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🫧 머니버블</title>
 <meta name="theme-color" content="#435331">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="머니버블">
@@ -801,6 +801,74 @@
     box-shadow: 0 6px 16px rgba(92, 111, 70, 0.25);
   }
 
+  .photo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .photo-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px dashed var(--khaki);
+    background: var(--khaki-soft);
+    color: var(--khaki-strong);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 9px 14px;
+    border-radius: 13px;
+    cursor: pointer;
+  }
+
+  .photo-preview-wrap {
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .photo-preview-wrap.show { display: flex; }
+
+  .photo-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1.5px solid var(--yellow-border);
+    cursor: pointer;
+  }
+
+  .tx-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 11px;
+    object-fit: cover;
+    border: 1.5px solid var(--line);
+    margin-top: 6px;
+    cursor: pointer;
+  }
+
+  .photo-viewer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .photo-viewer-backdrop.open { display: flex; }
+  .photo-viewer-img {
+    max-width: 100%;
+    max-height: 78vh;
+    border-radius: 16px;
+    object-fit: contain;
+    background: #111;
+  }
+
   .toast {
     display: none;
     text-align: center;
@@ -1079,11 +1147,27 @@
           <button class="q-btn clear" id="clearAmountBtn">지우기</button>
         </div>
         <input type="text" class="field" id="txMemo" placeholder="간단한 메모 (예: 편의점 커피, 점심)" style="margin-top:10px;">
+        <div class="photo-row" style="margin-top:8px;">
+          <label class="photo-add-btn">
+            <span>📷 사진 찍기 / 올리기</span>
+            <input type="file" id="txPhotoInput" accept="image/*" style="display:none;">
+          </label>
+          <div class="photo-preview-wrap" id="photoPreviewWrap">
+            <img id="photoPreviewImg" class="photo-thumb" alt="첨부 사진 미리보기">
+            <button type="button" class="tx-del" id="removePhotoBtn">사진 빼기</button>
+          </div>
+        </div>
       </div>
 
       <button class="submit-btn" id="saveTxBtn">✨ 가계부에 기록하기</button>
     </div>
   </section>
+
+  <!-- 사진 크게 보기 팝업 -->
+  <div class="photo-viewer-backdrop" id="photoViewerBackdrop">
+    <img id="photoViewerImg" class="photo-viewer-img" alt="첨부 사진 확대">
+    <button type="button" class="btn-cancel-small" id="closePhotoViewerBtn" style="background:#fff; color:#222;">닫기</button>
+  </div>
 
   <!-- 달력 팝업 (날짜 누르면 바로 열림) -->
   <div class="cal-modal-backdrop" id="calModalBackdrop">
@@ -1219,6 +1303,35 @@
   let formCat = BASE_CATS.out[0];
   let activeFilter = "전체";
   let pendingDeleteId = null;
+  let pendingPhotoData = "";
+
+  function compressImageFile(file, cb) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 720;
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w >= h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+          else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL("image/jpeg", 0.68));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openPhotoViewer(src) {
+    document.getElementById("photoViewerImg").src = src;
+    document.getElementById("photoViewerBackdrop").classList.add("open");
+  }
 
   function getCats(type) {
     let custom = [];
@@ -1418,6 +1531,15 @@
       memo.className = "tx-memo";
       memo.textContent = item.memo;
       left.appendChild(memo);
+    }
+
+    if (item.photo) {
+      const thumb = document.createElement("img");
+      thumb.className = "tx-thumb";
+      thumb.src = item.photo;
+      thumb.alt = "첨부 사진";
+      thumb.onclick = () => openPhotoViewer(item.photo);
+      left.appendChild(thumb);
     }
 
     const right = document.createElement("div");
@@ -1845,6 +1967,36 @@
 
   document.getElementById("clearAmountBtn").onclick = () => { amtEl.value = ""; };
 
+  document.getElementById("txPhotoInput").onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressImageFile(file, (dataUrl) => {
+      pendingPhotoData = dataUrl;
+      document.getElementById("photoPreviewImg").src = dataUrl;
+      document.getElementById("photoPreviewWrap").classList.add("show");
+      showToast("사진이 첨부되었어요! 📷");
+    });
+    e.target.value = "";
+  };
+
+  document.getElementById("photoPreviewImg").onclick = () => {
+    if (pendingPhotoData) openPhotoViewer(pendingPhotoData);
+  };
+
+  document.getElementById("removePhotoBtn").onclick = () => {
+    pendingPhotoData = "";
+    document.getElementById("photoPreviewWrap").classList.remove("show");
+  };
+
+  document.getElementById("closePhotoViewerBtn").onclick = () => {
+    document.getElementById("photoViewerBackdrop").classList.remove("open");
+  };
+  document.getElementById("photoViewerBackdrop").onclick = (e) => {
+    if (e.target.id === "photoViewerBackdrop") {
+      document.getElementById("photoViewerBackdrop").classList.remove("open");
+    }
+  };
+
   document.getElementById("saveTxBtn").onclick = () => {
     const amount = parseNum(amtEl.value);
     if (amount <= 0) {
@@ -1862,7 +2014,8 @@
       category: formCat,
       date: date,
       amount: amount,
-      memo: memo
+      memo: memo,
+      photo: pendingPhotoData || ""
     };
     safeSet(TX_PREFIX + id, JSON.stringify(tx));
 
@@ -1875,6 +2028,9 @@
 
     amtEl.value = "";
     document.getElementById("txMemo").value = "";
+    pendingPhotoData = "";
+    document.getElementById("photoPreviewWrap").classList.remove("show");
+    saveDraft();
     renderAll();
     showToast("가계부에 기록되었어요! ✨");
   };
@@ -2004,8 +2160,8 @@
 </script>
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
   });
 }
 </script>
