@@ -1957,6 +1957,17 @@
     if (pagerEl) {
       if (totalPages > 1) {
         pagerEl.style.display = "flex";
+        const prevBtn = document.createElement("button");
+        prevBtn.type = "button";
+        prevBtn.className = "page-box";
+        prevBtn.textContent = "◀";
+        prevBtn.setAttribute("aria-label", "이전 페이지");
+        prevBtn.onclick = () => {
+          listPage = listPage > 1 ? listPage - 1 : totalPages;
+          renderList();
+        };
+        pagerEl.appendChild(prevBtn);
+
         for (let p = 1; p <= totalPages; p++) {
           const btn = document.createElement("button");
           btn.type = "button";
@@ -1968,6 +1979,17 @@
           };
           pagerEl.appendChild(btn);
         }
+
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "page-box";
+        nextBtn.textContent = "▶";
+        nextBtn.setAttribute("aria-label", "다음 페이지");
+        nextBtn.onclick = () => {
+          listPage = listPage < totalPages ? listPage + 1 : 1;
+          renderList();
+        };
+        pagerEl.appendChild(nextBtn);
       } else {
         pagerEl.style.display = "none";
       }
@@ -2183,6 +2205,17 @@
 
     if (totalPages > 1) {
       pagerEl.style.display = "flex";
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "page-box";
+      prevBtn.textContent = "◀";
+      prevBtn.setAttribute("aria-label", "이전 페이지");
+      prevBtn.onclick = () => {
+        writePage = writePage > 1 ? writePage - 1 : totalPages;
+        renderWriteRecent();
+      };
+      pagerEl.appendChild(prevBtn);
+
       for (let p = 1; p <= totalPages; p++) {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -2194,6 +2227,17 @@
         };
         pagerEl.appendChild(btn);
       }
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "page-box";
+      nextBtn.textContent = "▶";
+      nextBtn.setAttribute("aria-label", "다음 페이지");
+      nextBtn.onclick = () => {
+        writePage = writePage < totalPages ? writePage + 1 : 1;
+        renderWriteRecent();
+      };
+      pagerEl.appendChild(nextBtn);
     } else {
       pagerEl.style.display = "none";
     }
