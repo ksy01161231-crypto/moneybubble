@@ -1541,19 +1541,28 @@
       </div>
     </div>
 
-    <div class="card" id="weatherGraphCard" style="display:none; flex-direction:column; gap:10px;">
-      <div class="section-label" style="margin:0;">📈 오늘 시간대별 기온 그래프</div>
-      <div id="weatherGraphWrap" style="width:100%; overflow:hidden;"></div>
+    <div class="card" id="weatherGraphCard" data-collapse-art="pig" style="display:none; flex-direction:column; gap:10px;">
+      <div class="collapse-head" data-collapse-target="weatherGraphWrap">
+        <div class="section-label" style="margin:0;">📈 오늘 시간대별 기온 그래프</div>
+        <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
+      </div>
+      <div class="collapse-body" id="weatherGraphWrap" style="width:100%; overflow:hidden;"></div>
     </div>
 
-    <div class="card" id="weatherSlotsCard" style="display:none; flex-direction:column; gap:8px;">
-      <div class="section-label" style="margin:0;">⏰ 몇 시 ~ 몇 시 상세 날씨</div>
-      <div id="weatherSlotsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    <div class="card" id="weatherSlotsCard" data-collapse-art="bill" style="display:none; flex-direction:column; gap:8px;">
+      <div class="collapse-head" data-collapse-target="weatherSlotsList">
+        <div class="section-label" style="margin:0;">⏰ 몇 시 ~ 몇 시 상세 날씨</div>
+        <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
+      </div>
+      <div class="collapse-body" id="weatherSlotsList" style="display:flex; flex-direction:column; gap:6px;"></div>
     </div>
 
-    <div class="card" id="weatherWeekCard" style="display:none; flex-direction:column; gap:8px;">
-      <div class="section-label" style="margin:0;">📅 이번 주 날씨 (5일)</div>
-      <div id="weatherWeekList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    <div class="card" id="weatherWeekCard" data-collapse-art="pig" style="display:none; flex-direction:column; gap:8px;">
+      <div class="collapse-head" data-collapse-target="weatherWeekList">
+        <div class="section-label" style="margin:0;">📅 이번 주 날씨 (5일)</div>
+        <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
+      </div>
+      <div class="collapse-body" id="weatherWeekList" style="display:flex; flex-direction:column; gap:6px;"></div>
     </div>
   </section>
 </div>
