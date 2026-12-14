@@ -687,6 +687,21 @@
     color: var(--khaki-strong);
   }
 
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .cat-grid .chip {
+    width: 100%;
+    text-align: center;
+    padding: 7px 4px;
+    font-size: 13.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .chip-row {
     display: flex;
     flex-wrap: wrap;
@@ -1105,7 +1120,7 @@
 
       <div>
         <div class="section-label">3. 어디에 썼나요? / 어디서 들어왔나요?</div>
-        <div class="chip-row" id="catChips"></div>
+        <div class="cat-grid" id="catChips"></div>
         <div id="customCatBox" style="display:none; margin-top:8px; gap:6px; align-items:center;">
           <input type="text" class="field" id="customCatInput" placeholder="새 분류 이름 (예: 배달음식)" style="padding:8px 12px; font-size:15px;">
           <button type="button" class="btn-save-small" id="addCustomCatBtn" style="flex:0 0 auto; padding:9px 14px; font-size:14px;">추가</button>
