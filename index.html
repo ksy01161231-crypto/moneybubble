@@ -1239,15 +1239,16 @@
     </div>
 
     <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-      <div class="notice-box">
-        <div class="notice-title">⭐ 주의사항! 꼭 기억해 주세요</div>
-        <div class="autosave-tag" id="autosaveTag" style="margin:2px 0 6px;">
-          <span class="autosave-dot"></span>
-          <span id="autosaveText">초마다 자동 저장 중 (2분마다 안전 확인)</span>
-        </div>
-        입력하시는 모든 내용은 실시간으로 자동 저장되고, 2분마다 한 번 더 안전하게 확인해요. 다만 피클 앱이나 기기 데이터를 직접 지우면 기록이 사라질 수 있으니, 가끔 아래 <b>내보내기(저장)</b>로 백업해 두시면 안심이에요!
+      <div class="section-label" style="margin:0;">📝 이번 달 메모</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <textarea class="field" id="summaryNoteInput" rows="3" placeholder="글자 수 제한 없이 편하게 메모해 두세요! (예: 이번 달 커피 값 줄이기)" style="padding:10px 12px; font-size:15px; resize:vertical; line-height:1.45;"></textarea>
+        <button type="button" class="btn-save-small" id="addSummaryNoteBtn" style="padding:10px 15px; font-size:15px;">📝 메모 추가하기</button>
       </div>
-      <div class="section-label" style="margin-top:4px;">💾 내 기록 백업하기</div>
+      <div id="summaryNotesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="section-label" style="margin:0;">💾 내 기록 백업하기</div>
       <div class="backup-row">
         <button class="backup-btn" id="exportBtn">내보내기 (저장)</button>
         <label class="backup-btn sky" style="cursor:pointer;">
@@ -1859,6 +1860,65 @@
     }
   }
 
+  const NOTE_PREFIX = "mb_note_";
+  function loadNotes() {
+    const out = [];
+    for (const k of safeKeys()) {
+      if (k.startsWith(NOTE_PREFIX)) {
+        try {
+          const item = JSON.parse(safeGet(k));
+          if (item && item.id) out.push(item);
+        } catch (e) {}
+      }
+    }
+    out.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+    return out;
+  }
+
+  function renderNotes() {
+    const wrap = document.getElementById("summaryNotesList");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    const notes = loadNotes();
+    if (notes.length === 0) {
+      const empty = document.createElement("div");
+      empty.style.fontSize = "14px";
+      empty.style.color = "var(--muted)";
+      empty.textContent = "아직 적은 메모가 없어요.";
+      wrap.appendChild(empty);
+      return;
+    }
+    for (const n of notes) {
+      const row = document.createElement("div");
+      row.style.display = "flex";
+      row.style.alignItems = "center";
+      row.style.justifyContent = "space-between";
+      row.style.gap = "8px";
+      row.style.padding = "10px 12px";
+      row.style.borderRadius = "13px";
+      row.style.background = "var(--bg)";
+      row.style.border = "1.5px solid var(--line)";
+
+      const txt = document.createElement("div");
+      txt.style.fontSize = "15px";
+      txt.style.fontWeight = "700";
+      txt.style.whiteSpace = "pre-wrap";
+      txt.textContent = n.text;
+
+      const del = document.createElement("button");
+      del.className = "tx-del";
+      del.textContent = "삭제";
+      del.onclick = () => {
+        safeRemove(NOTE_PREFIX + n.id);
+        renderNotes();
+        showToast("메모를 삭제했어요.");
+      };
+      row.appendChild(txt);
+      row.appendChild(del);
+      wrap.appendChild(row);
+    }
+  }
+
   function renderAll() {
     syncDecadeFromYear();
     renderHeaderAndSummary();
@@ -1866,6 +1926,7 @@
     renderCalendar();
     renderList();
     renderSummary();
+    renderNotes();
   }
 
   function switchTab(target) {
@@ -2067,9 +2128,20 @@
     renderAll();
   };
 
+  document.getElementById("addSummaryNoteBtn").onclick = () => {
+    const input = document.getElementById("summaryNoteInput");
+    const text = input.value.trim();
+    if (!text) return;
+    const id = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 5);
+    safeSet(NOTE_PREFIX + id, JSON.stringify({ id: id, text: text }));
+    input.value = "";
+    renderNotes();
+    showToast("메모를 추가했어요! 📝");
+  };
+
   // 백업 내보내기 / 불러오기
   document.getElementById("exportBtn").onclick = () => {
-    const data = { txs: loadAllTx(), budgets: {} };
+    const data = { txs: loadAllTx(), budgets: {}, notes: loadNotes() };
     for (const k of safeKeys()) {
       if (k.startsWith(BUDGET_PREFIX)) data.budgets[k] = safeGet(k);
     }
@@ -2100,6 +2172,11 @@
         if (data.budgets && typeof data.budgets === "object") {
           for (const [k, v] of Object.entries(data.budgets)) {
             if (k.startsWith(BUDGET_PREFIX)) safeSet(k, String(v));
+          }
+        }
+        if (Array.isArray(data.notes)) {
+          for (const n of data.notes) {
+            if (n && n.id) safeSet(NOTE_PREFIX + n.id, JSON.stringify(n));
           }
         }
         renderAll();
