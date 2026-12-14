@@ -208,7 +208,8 @@
     margin-top: 4px;
   }
 
-  .card.is-collapsed .collapse-pig-scene {
+  .card.is-collapsed .collapse-pig-scene,
+  .collapse-wrap.is-collapsed .collapse-pig-scene {
     display: flex;
   }
 
@@ -1283,8 +1284,12 @@
         </div>
       </div>
 
-      <div>
-        <div class="section-label">4. 날짜 · 금액 · 메모</div>
+      <div class="collapse-wrap" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="collapse-head" data-collapse-target="writeStep4Body">
+          <div class="section-label" style="margin:0;">4. 날짜 · 금액 · 메모</div>
+          <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
+        </div>
+        <div class="collapse-body" id="writeStep4Body">
         <div class="input-row two">
           <button type="button" class="date-pick-btn" id="txDateBtn">
             <span id="txDateLabel">2026. 12. 15. (화)</span>
@@ -1321,6 +1326,7 @@
             <img id="photoPreviewImg" class="photo-thumb" alt="첨부 사진 미리보기">
             <button type="button" class="tx-del" id="removePhotoBtn">사진 빼기</button>
           </div>
+        </div>
         </div>
       </div>
 
@@ -2279,35 +2285,28 @@
   }
 
   const BONK_PIG_SVG =
-    '<svg width="68" height="44" viewBox="0 0 26 16" shape-rendering="crispEdges" aria-hidden="true">' +
-    '<rect x="12" y="1" width="4" height="4" fill="#FFD23F"/>' +
-    '<rect x="13" y="2" width="2" height="2" fill="#FFF3B0"/>' +
-    '<rect x="13" y="0" width="2" height="1" fill="#C98A00"/>' +
-    '<rect x="13" y="5" width="2" height="1" fill="#C98A00"/>' +
-    '<rect x="9" y="2" width="1" height="1" fill="#FF6B9D"/>' +
-    '<rect x="18" y="2" width="1" height="1" fill="#FF6B9D"/>' +
-    '<rect x="17" y="4" width="1" height="1" fill="#FFB703"/>' +
-    '<rect x="6" y="7" width="12" height="6" fill="#FFD23F"/>' +
-    '<rect x="5" y="8" width="14" height="4" fill="#FFE066"/>' +
-    '<rect x="19" y="9" width="3" height="3" fill="#FFB703"/>' +
-    '<rect x="20" y="10" width="1" height="1" fill="#8C4A00"/>' +
-    '<rect x="16" y="8" width="1" height="1" fill="#2B1B00"/>' +
-    '<rect x="17" y="9" width="1" height="1" fill="#2B1B00"/>' +
-    '<rect x="15" y="9" width="1" height="1" fill="#2B1B00"/>' +
-    '<rect x="7" y="5" width="2" height="2" fill="#E6A100"/>' +
-    '<rect x="4" y="12" width="2" height="2" fill="#B87700"/>' +
-    '<rect x="9" y="13" width="2" height="2" fill="#B87700"/>' +
-    '<rect x="14" y="13" width="2" height="2" fill="#B87700"/>' +
+    '<svg width="78" height="48" viewBox="0 0 96 60" fill="none" aria-hidden="true">' +
+    '<ellipse cx="48" cy="52" rx="30" ry="5" fill="#EDE7D0"/>' +
+    '<ellipse cx="46" cy="39" rx="22" ry="13" fill="#FFD23F" stroke="#C98A00" stroke-width="2.4"/>' +
+    '<path d="M27 32L21 23L31 28Z" fill="#FFD23F" stroke="#C98A00" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M35 48L33 54M56 48L59 54" stroke="#B87700" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<ellipse cx="69" cy="40" rx="6" ry="5" fill="#FFE680" stroke="#C98A00" stroke-width="2.2"/>' +
+    '<circle cx="67.8" cy="39.5" r="1.1" fill="#8C4A00"/><circle cx="70.8" cy="39.5" r="1.1" fill="#8C4A00"/>' +
+    '<path d="M55 34L61 40M61 34L55 40" stroke="#2B1B00" stroke-width="2.3" stroke-linecap="round"/>' +
+    '<circle cx="52" cy="13" r="9" fill="#FFE066" stroke="#C98A00" stroke-width="2.2"/>' +
+    '<path d="M52 9V17M49 13H55" stroke="#8C4A00" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<path d="M38 18L41 22M64 17L61 21" stroke="#FF6B9D" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="34" cy="14" r="2.2" fill="#FFB703"/><circle cx="68" cy="14" r="2" fill="#FF6B9D"/>' +
     '</svg>';
 
   document.querySelectorAll(".collapse-head").forEach(head => {
-    const card = head.closest(".card");
-    if (card && !card.querySelector(".collapse-pig-scene")) {
+    const host = head.closest(".collapse-wrap") || head.closest(".card");
+    if (host && !host.querySelector(":scope > .collapse-pig-scene")) {
       const scene = document.createElement("div");
       scene.className = "collapse-pig-scene";
       scene.innerHTML = BONK_PIG_SVG + '<span class="collapse-pig-text">동전에 톡 맞고 쉬는 중 💫 (▼ 누르면 열려요)</span>';
       scene.onclick = () => head.click();
-      card.appendChild(scene);
+      host.appendChild(scene);
     }
     head.onclick = () => {
       const targetId = head.getAttribute("data-collapse-target");
@@ -2315,7 +2314,7 @@
       const btn = head.querySelector(".collapse-btn");
       if (!body) return;
       const collapsed = body.classList.toggle("collapsed");
-      if (card) card.classList.toggle("is-collapsed", collapsed);
+      if (host) host.classList.toggle("is-collapsed", collapsed);
       if (btn) btn.textContent = collapsed ? "▼" : "▲";
     };
   });
