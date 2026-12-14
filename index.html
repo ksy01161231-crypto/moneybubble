@@ -1284,7 +1284,7 @@
         </div>
       </div>
 
-      <div class="collapse-wrap" style="display:flex; flex-direction:column; gap:8px;">
+      <div class="collapse-wrap" data-collapse-art="pig" style="display:flex; flex-direction:column; gap:8px;">
         <div class="collapse-head" data-collapse-target="writeStep4Body">
           <div class="section-label" style="margin:0;">4. 날짜 · 금액 · 메모</div>
           <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
@@ -1333,7 +1333,7 @@
       <button class="submit-btn" id="saveTxBtn">✨ 가계부에 기록하기</button>
     </div>
 
-    <div class="card" id="writeRecentCard" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+    <div class="card" id="writeRecentCard" data-collapse-art="bill" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
       <div class="collapse-head" data-collapse-target="writeRecentBody">
         <div style="display:flex; align-items:center; gap:8px;">
           <div class="section-label" style="margin:0;">📋 방금 쓴 내역</div>
@@ -1421,7 +1421,7 @@
 
     <div class="insight-banner" id="insightBanner">💡 이번 달 기록을 쌓으면 소비 패턴을 바로 알려 드려요!</div>
 
-    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+    <div class="card" data-collapse-art="pig" style="display:flex; flex-direction:column; gap:10px;">
       <div class="collapse-head" data-collapse-target="methodBody">
         <div class="section-label" style="margin:0;">💳 결제수단별 지출</div>
         <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
@@ -1431,7 +1431,7 @@
       </div>
     </div>
 
-    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+    <div class="card" data-collapse-art="bill" style="display:flex; flex-direction:column; gap:10px;">
       <div class="collapse-head" data-collapse-target="catBody">
         <div class="section-label" style="margin:0;">📊 어디에 제일 많이 썼을까?</div>
         <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
@@ -1441,7 +1441,7 @@
       </div>
     </div>
 
-    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+    <div class="card" data-collapse-art="pig" style="display:flex; flex-direction:column; gap:10px;">
       <div class="collapse-head" data-collapse-target="noteBody">
         <div class="section-label" style="margin:0;">📝 이번 달 메모</div>
         <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
@@ -1455,14 +1455,14 @@
       </div>
     </div>
 
-    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+    <div class="card" data-collapse-art="bill" style="display:flex; flex-direction:column; gap:10px;">
       <div class="collapse-head" data-collapse-target="weatherBody">
         <div class="section-label" style="margin:0;">🌤️ 오늘의 날씨</div>
         <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
       </div>
       <div class="collapse-body" id="weatherBody" style="display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; gap:6px; align-items:center;">
-          <input type="text" class="field" id="weatherCityInput" placeholder="사는 곳 입력 (예: 퇴촌면, 서울, 부산)" style="padding:8px 12px; font-size:15px;">
+          <input type="text" class="field" id="weatherCityInput" placeholder="사는 곳 입력 (예: 서울, 부산, 제주)" style="padding:8px 12px; font-size:15px;">
           <button type="button" class="btn-save-small" id="saveWeatherCityBtn" style="flex:0 0 auto; padding:9px 14px; font-size:14px;">확인</button>
         </div>
         <div id="weatherResultBox" style="padding:10px 12px; border-radius:12px; background:var(--yellow-soft); border:1.5px solid var(--yellow-border); font-size:14.5px; line-height:1.5; color:#11130e;">
@@ -1471,7 +1471,7 @@
       </div>
     </div>
 
-    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+    <div class="card" data-collapse-art="pig" style="display:flex; flex-direction:column; gap:10px;">
       <div class="collapse-head" data-collapse-target="backupBody">
         <div class="section-label" style="margin:0;">💾 내 기록 백업하기</div>
         <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
@@ -2315,12 +2315,28 @@
     '<circle cx="34" cy="14" r="2.2" fill="#FFB703"/><circle cx="68" cy="14" r="2" fill="#FF6B9D"/>' +
     '</svg>';
 
+  const BILL_10000_SVG =
+    '<svg width="78" height="46" viewBox="0 0 96 56" fill="none" aria-hidden="true">' +
+    '<rect x="6" y="10" width="84" height="40" rx="6" fill="#C9E6B8" stroke="#3D6B35" stroke-width="2.2"/>' +
+    '<rect x="11" y="15" width="74" height="30" rx="3.5" fill="#E4F4D7" stroke="#5E8F52" stroke-width="1.5"/>' +
+    '<circle cx="48" cy="30" r="10.5" fill="#B5DBA0" stroke="#3D6B35" stroke-width="1.6"/>' +
+    '<text x="48" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#23471E">₩</text>' +
+    '<text x="20" y="26" font-size="9.5" font-weight="900" fill="#23471E">10000</text>' +
+    '<text x="76" y="40" text-anchor="end" font-size="9.5" font-weight="900" fill="#23471E">10000</text>' +
+    '<circle cx="76" cy="21" r="2.2" fill="#FFD23F"/><circle cx="19" cy="39" r="2" fill="#FFD23F"/>' +
+    '</svg>';
+
   document.querySelectorAll(".collapse-head").forEach(head => {
     const host = head.closest(".collapse-wrap") || head.closest(".card");
     if (host && !host.querySelector(":scope > .collapse-pig-scene")) {
+      const art = host.getAttribute("data-collapse-art") || "pig";
       const scene = document.createElement("div");
       scene.className = "collapse-pig-scene";
-      scene.innerHTML = BONK_PIG_SVG + '<span class="collapse-pig-text">동전에 톡 맞고 쉬는 중 💫 (▼ 누르면 열려요)</span>';
+      if (art === "bill") {
+        scene.innerHTML = BILL_10000_SVG + '<span class="collapse-pig-text">만원 지폐가 아껴지는 중 💵 (▼ 누르면 열려요)</span>';
+      } else {
+        scene.innerHTML = BONK_PIG_SVG + '<span class="collapse-pig-text">동전에 톡 맞고 쉬는 중 💫 (▼ 누르면 열려요)</span>';
+      }
       scene.onclick = () => head.click();
       host.appendChild(scene);
     }
