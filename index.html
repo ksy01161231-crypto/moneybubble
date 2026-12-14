@@ -1456,6 +1456,22 @@
     </div>
 
     <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="collapse-head" data-collapse-target="weatherBody">
+        <div class="section-label" style="margin:0;">🌤️ 오늘의 날씨</div>
+        <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
+      </div>
+      <div class="collapse-body" id="weatherBody" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="text" class="field" id="weatherCityInput" placeholder="사는 곳 입력 (예: 퇴촌면, 서울, 부산)" style="padding:8px 12px; font-size:15px;">
+          <button type="button" class="btn-save-small" id="saveWeatherCityBtn" style="flex:0 0 auto; padding:9px 14px; font-size:14px;">확인</button>
+        </div>
+        <div id="weatherResultBox" style="padding:10px 12px; border-radius:12px; background:var(--yellow-soft); border:1.5px solid var(--yellow-border); font-size:14.5px; line-height:1.5; color:#11130e;">
+          사는 동네를 입력하고 <b>확인</b>을 누르면 오늘 날씨를 알려 드려요!
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
       <div class="collapse-head" data-collapse-target="backupBody">
         <div class="section-label" style="margin:0;">💾 내 기록 백업하기</div>
         <button type="button" class="collapse-btn" aria-label="접기/펼치기">▲</button>
@@ -2318,6 +2334,71 @@
       if (btn) btn.textContent = collapsed ? "▼" : "▲";
     };
   });
+
+  const WEATHER_CITY_KEY = "mb_weather_city";
+  const weatherInput = document.getElementById("weatherCityInput");
+  const weatherBox = document.getElementById("weatherResultBox");
+
+  function wmoLabel(code) {
+    if (code === 0) return "☀️ 맑음";
+    if (code <= 3) return "⛅ 구름 조금/흐림";
+    if (code <= 48) return "🌫️ 안개";
+    if (code <= 57) return "🌦️ 이슬비";
+    if (code <= 67 || (code >= 80 && code <= 82)) return "🌧️ 비";
+    if (code <= 77 || code === 85 || code === 86) return "❄️ 눈";
+    if (code >= 95) return "⛈️ 뇌우";
+    return "🌤️ 흐림";
+  }
+
+  async function loadCityWeather(city) {
+    const q = (city || "").trim();
+    if (!q) {
+      weatherBox.innerHTML = "사는 동네를 입력하고 <b>확인</b>을 누르면 오늘 날씨를 알려 드려요!";
+      return;
+    }
+    weatherBox.textContent = "🌤️ '" + q + "' 날씨를 불러오는 중이에요...";
+    try {
+      const geoRes = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=1&language=ko&format=json");
+      if (!geoRes.ok) throw new Error("net");
+      const geo = await geoRes.json();
+      if (!geo.results || !geo.results.length) {
+        weatherBox.textContent = "'" + q + "' 지역을 찾지 못했어요. 시/구/면 이름(예: 서울, 광주시 퇴촌면, 부산)으로 적어 보세요!";
+        return;
+      }
+      const loc = geo.results[0];
+      const wRes = await fetch(
+        "https://api.open-meteo.com/v1/forecast?latitude=" + loc.latitude +
+        "&longitude=" + loc.longitude +
+        "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1"
+      );
+      if (!wRes.ok) throw new Error("net");
+      const w = await wRes.json();
+      const curT = Math.round(w.current.temperature_2m);
+      const cond = wmoLabel(w.current.weather_code);
+      const maxT = Math.round(w.daily.temperature_2m_max[0]);
+      const minT = Math.round(w.daily.temperature_2m_min[0]);
+      const pop = w.daily.precipitation_probability_max[0];
+      const areaName = [loc.admin1, loc.name].filter(Boolean).join(" ");
+      weatherBox.innerHTML =
+        "<b>📍 " + areaName + "</b><br>" +
+        cond + " · 현재 <b>" + curT + "°C</b> (최저 " + minT + "° / 최고 " + maxT + "°)<br>" +
+        "강수확률 최대 " + (pop != null ? pop : 0) + "%";
+    } catch (e) {
+      weatherBox.textContent = "지금 화면(미니앱)에서는 외부 날씨 연결이 막혀 있어요. 홈 화면 웹앱(https://ksy01161231-crypto.github.io/moneybubble/)에서 열면 '" + q + "' 실시간 날씨가 바로 떠요!";
+    }
+  }
+
+  document.getElementById("saveWeatherCityBtn").onclick = () => {
+    const city = weatherInput.value.trim();
+    safeSet(WEATHER_CITY_KEY, city);
+    loadCityWeather(city);
+  };
+
+  const savedCity = safeGet(WEATHER_CITY_KEY) || "";
+  if (savedCity) {
+    weatherInput.value = savedCity;
+    loadCityWeather(savedCity);
+  }
 
   function renderAll() {
     syncDecadeFromYear();
