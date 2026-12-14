@@ -214,9 +214,10 @@
   }
 
   .collapse-pig-text {
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--muted);
     font-weight: 700;
+    word-break: keep-all;
   }
 
   .write-totals {
@@ -2316,14 +2317,14 @@
     '</svg>';
 
   const BILL_10000_SVG =
-    '<svg width="78" height="46" viewBox="0 0 96 56" fill="none" aria-hidden="true">' +
-    '<rect x="6" y="10" width="84" height="40" rx="6" fill="#C9E6B8" stroke="#3D6B35" stroke-width="2.2"/>' +
-    '<rect x="11" y="15" width="74" height="30" rx="3.5" fill="#E4F4D7" stroke="#5E8F52" stroke-width="1.5"/>' +
-    '<circle cx="48" cy="30" r="10.5" fill="#B5DBA0" stroke="#3D6B35" stroke-width="1.6"/>' +
-    '<text x="48" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#23471E">₩</text>' +
-    '<text x="20" y="26" font-size="9.5" font-weight="900" fill="#23471E">10000</text>' +
-    '<text x="76" y="40" text-anchor="end" font-size="9.5" font-weight="900" fill="#23471E">10000</text>' +
-    '<circle cx="76" cy="21" r="2.2" fill="#FFD23F"/><circle cx="19" cy="39" r="2" fill="#FFD23F"/>' +
+    '<svg width="84" height="46" viewBox="0 0 104 56" fill="none" aria-hidden="true">' +
+    '<rect x="4" y="8" width="96" height="40" rx="6" fill="#C9E6B8" stroke="#3D6B35" stroke-width="2.2"/>' +
+    '<rect x="9" y="13" width="86" height="30" rx="3.5" fill="#E4F4D7" stroke="#5E8F52" stroke-width="1.5"/>' +
+    '<circle cx="52" cy="28" r="8.5" fill="#B5DBA0" stroke="#3D6B35" stroke-width="1.6"/>' +
+    '<text x="52" y="32" text-anchor="middle" font-size="10.5" font-weight="900" fill="#23471E">₩</text>' +
+    '<text x="14" y="23" font-size="8" font-weight="900" fill="#23471E">10000</text>' +
+    '<text x="90" y="39" text-anchor="end" font-size="8" font-weight="900" fill="#23471E">10000</text>' +
+    '<circle cx="88" cy="19" r="2.2" fill="#FFD23F"/><circle cx="16" cy="37" r="2" fill="#FFD23F"/>' +
     '</svg>';
 
   document.querySelectorAll(".collapse-head").forEach(head => {
@@ -2333,9 +2334,9 @@
       const scene = document.createElement("div");
       scene.className = "collapse-pig-scene";
       if (art === "bill") {
-        scene.innerHTML = BILL_10000_SVG + '<span class="collapse-pig-text">만원 지폐가 아껴지는 중 💵 (▼ 누르면 열려요)</span>';
+        scene.innerHTML = BILL_10000_SVG + '<span class="collapse-pig-text">만원 지폐가 아껴지는 중 💵</span>';
       } else {
-        scene.innerHTML = BONK_PIG_SVG + '<span class="collapse-pig-text">동전에 톡 맞고 쉬는 중 💫 (▼ 누르면 열려요)</span>';
+        scene.innerHTML = BONK_PIG_SVG + '<span class="collapse-pig-text">동전에 톡 맞고 쉬는 중 💫</span>';
       }
       scene.onclick = () => head.click();
       host.appendChild(scene);
