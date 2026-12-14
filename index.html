@@ -120,6 +120,56 @@
     color: #fff;
   }
 
+  .summary-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1.5px solid var(--yellow-border);
+    border-radius: 16px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .summary-arrow {
+    width: 42px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1.5px solid var(--yellow-border);
+    background: var(--yellow-soft);
+    color: var(--khaki-strong);
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .summary-arrow:active {
+    transform: scale(0.94);
+  }
+
+  .summary-slide-title {
+    font-family: var(--font-title);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--khaki-strong);
+    text-align: center;
+  }
+
+  .summary-slide {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .summary-slide.active {
+    display: flex;
+  }
+
   .write-totals {
     display: flex;
     flex-wrap: wrap;
@@ -1269,8 +1319,15 @@
     <div class="page-bar" id="listPager" style="display:none;"></div>
   </section>
 
-  <!-- 4. 요약 탭 (한눈에 보는 입금/출금/목표/결제수단/분류) -->
+  <!-- 4. 요약 탭 (화살표로 넘기는 3개 페이지) -->
   <section class="view" id="view-summary">
+    <div class="summary-pager">
+      <button type="button" class="summary-arrow" id="summaryPrevBtn" aria-label="이전 요약">◀</button>
+      <div class="summary-slide-title" id="summarySlideTitle">💰 지갑 · 결제수단 (1 / 3)</div>
+      <button type="button" class="summary-arrow" id="summaryNextBtn" aria-label="다음 요약">▶</button>
+    </div>
+
+    <div class="summary-slide active" id="summarySlide0">
     <div class="wallet-hero">
       <div class="summary-grid">
         <div class="sum-box in">
@@ -1310,18 +1367,22 @@
       </div>
     </div>
 
-    <div class="insight-banner" id="insightBanner">💡 이번 달 기록을 쌓으면 소비 패턴을 바로 알려 드려요!</div>
-
     <div class="card">
       <div class="section-label">💳 결제수단별 지출</div>
       <div class="method-grid" id="methodSummary"></div>
     </div>
+    </div>
+
+    <div class="summary-slide" id="summarySlide1">
+    <div class="insight-banner" id="insightBanner">💡 이번 달 기록을 쌓으면 소비 패턴을 바로 알려 드려요!</div>
 
     <div class="card">
       <div class="section-label">📊 어디에 제일 많이 썼을까?</div>
       <div class="cat-bar-list" id="catSummary"></div>
     </div>
+    </div>
 
+    <div class="summary-slide" id="summarySlide2">
     <div class="card" style="display:flex; flex-direction:column; gap:10px;">
       <div class="section-label" style="margin:0;">📝 이번 달 메모</div>
       <div style="display:flex; flex-direction:column; gap:8px;">
@@ -1340,6 +1401,7 @@
           <input type="file" id="importInput" accept=".json,application/json" style="display:none;">
         </label>
       </div>
+    </div>
     </div>
   </section>
 </div>
@@ -2137,6 +2199,31 @@
     }
   }
 
+  const SUMMARY_TITLES = [
+    "💰 지갑 · 결제수단 (1 / 3)",
+    "📊 소비 분석 (2 / 3)",
+    "📝 메모 · 💾 백업 (3 / 3)"
+  ];
+  let summarySlideIdx = 0;
+
+  function renderSummaryPager() {
+    for (let i = 0; i < 3; i++) {
+      const el = document.getElementById("summarySlide" + i);
+      if (el) el.classList.toggle("active", i === summarySlideIdx);
+    }
+    const titleEl = document.getElementById("summarySlideTitle");
+    if (titleEl) titleEl.textContent = SUMMARY_TITLES[summarySlideIdx];
+  }
+
+  document.getElementById("summaryPrevBtn").onclick = () => {
+    summarySlideIdx = (summarySlideIdx + 2) % 3;
+    renderSummaryPager();
+  };
+  document.getElementById("summaryNextBtn").onclick = () => {
+    summarySlideIdx = (summarySlideIdx + 1) % 3;
+    renderSummaryPager();
+  };
+
   function renderAll() {
     syncDecadeFromYear();
     renderHeaderAndSummary();
@@ -2146,6 +2233,7 @@
     renderList();
     renderSummary();
     renderNotes();
+    renderSummaryPager();
   }
 
   function switchTab(target) {
