@@ -2497,14 +2497,27 @@
       scene.onclick = () => head.click();
       host.appendChild(scene);
     }
+    const targetId = head.getAttribute("data-collapse-target");
+    const body = targetId ? document.getElementById(targetId) : null;
+    const btn = head.querySelector(".collapse-btn");
+    if (body && targetId) {
+      const savedFold = safeGet("mb_fold_" + targetId);
+      if (savedFold === "1") {
+        body.classList.add("collapsed");
+        if (host) host.classList.add("is-collapsed");
+        if (btn) btn.textContent = "▼";
+      } else if (savedFold === "0") {
+        body.classList.remove("collapsed");
+        if (host) host.classList.remove("is-collapsed");
+        if (btn) btn.textContent = "▲";
+      }
+    }
     head.onclick = () => {
-      const targetId = head.getAttribute("data-collapse-target");
-      const body = targetId ? document.getElementById(targetId) : null;
-      const btn = head.querySelector(".collapse-btn");
       if (!body) return;
       const collapsed = body.classList.toggle("collapsed");
       if (host) host.classList.toggle("is-collapsed", collapsed);
       if (btn) btn.textContent = collapsed ? "▼" : "▲";
+      if (targetId) safeSet("mb_fold_" + targetId, collapsed ? "1" : "0");
     };
   });
 
