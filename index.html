@@ -1169,6 +1169,24 @@
   .tx-amount.out { color: var(--yellow-strong); }
   .tx-amount.in { color: var(--khaki-strong); }
 
+  .tx-btn-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  .tx-edit {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--khaki-strong);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
   .tx-del {
     border: 1px solid var(--line);
     background: var(--bg);
@@ -1424,6 +1442,49 @@
         <button class="cal-level-btn active" id="lvlDay">날짜별</button>
       </div>
       <div id="calContent"></div>
+    </div>
+  </div>
+
+  <!-- 내역 수정 팝업 -->
+  <div class="cal-modal-backdrop" id="editTxModalBackdrop">
+    <div class="cal-modal" style="max-width:360px;">
+      <div class="cal-modal-head">
+        <div class="section-label" style="margin:0; font-size:18px;">✏️ 내역 고치기</div>
+        <button class="btn-cancel-small" id="closeEditTxModalBtn" style="padding:6px 12px; font-size:14px;">닫기</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:4px;">구분</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="chip" id="editTxTypeOut" style="flex:1;">💸 쓴 돈</button>
+            <button type="button" class="chip" id="editTxTypeIn" style="flex:1;">💰 들어온 돈</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:4px;">분류</div>
+          <select id="editTxCat" class="field" style="padding:8px 10px; font-size:15px;"></select>
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:4px;">결제수단</div>
+          <select id="editTxMethod" class="field" style="padding:8px 10px; font-size:15px;"></select>
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:4px;">날짜</div>
+          <input type="date" id="editTxDate" class="field" style="padding:8px 10px; font-size:15px;">
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:4px;">금액 (원)</div>
+          <input type="text" inputmode="numeric" id="editTxAmount" class="field" style="padding:8px 10px; font-size:16px; font-weight:700;">
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:4px;">메모</div>
+          <input type="text" id="editTxMemo" class="field" style="padding:8px 10px; font-size:15px;" placeholder="내용을 입력하세요">
+        </div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button type="button" class="btn-cancel-small" id="cancelEditTxBtn" style="flex:1; padding:10px; font-size:15px;">취소</button>
+          <button type="button" class="btn-save-small" id="saveEditTxBtn" style="flex:1; padding:10px; font-size:15px;">고치기 완료 ✨</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1868,6 +1929,15 @@
     amt.className = "tx-amount " + item.type;
     amt.textContent = (item.type === "in" ? "+" : "-") + won(item.amount);
 
+    const btnRow = document.createElement("div");
+    btnRow.className = "tx-btn-row";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "tx-edit";
+    editBtn.textContent = "수정";
+    editBtn.onclick = () => openEditTxModal(item);
+
     const del = document.createElement("button");
     const isConfirm = pendingDeleteId === item.id;
     del.className = "tx-del" + (isConfirm ? " confirm" : "");
@@ -1884,8 +1954,11 @@
       }
     };
 
+    btnRow.appendChild(editBtn);
+    btnRow.appendChild(del);
+
     right.appendChild(amt);
-    right.appendChild(del);
+    right.appendChild(btnRow);
     row.appendChild(left);
     row.appendChild(right);
     return row;
@@ -3010,6 +3083,106 @@
   } else {
     renderAll();
   }
+
+  // 내역 수정 모달 로직
+  let editingTxId = null;
+  let editingTxType = "out";
+  const editTxBackdrop = document.getElementById("editTxModalBackdrop");
+  const editTxTypeOut = document.getElementById("editTxTypeOut");
+  const editTxTypeIn = document.getElementById("editTxTypeIn");
+  const editTxCat = document.getElementById("editTxCat");
+  const editTxMethod = document.getElementById("editTxMethod");
+  const editTxDate = document.getElementById("editTxDate");
+  const editTxAmount = document.getElementById("editTxAmount");
+  const editTxMemo = document.getElementById("editTxMemo");
+
+  function fillEditTxSelects(type, curCat, curMethod) {
+    const cats = getCatsFor(type);
+    editTxCat.innerHTML = "";
+    const allCats = cats.includes(curCat) ? cats : [curCat].concat(cats);
+    allCats.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      if (c === curCat) opt.selected = true;
+      editTxCat.appendChild(opt);
+    });
+    editTxMethod.innerHTML = "";
+    METHODS.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = m;
+      if (m === curMethod) opt.selected = true;
+      editTxMethod.appendChild(opt);
+    });
+  }
+
+  function updateEditTxTypeBtns() {
+    editTxTypeOut.classList.toggle("active", editingTxType === "out");
+    editTxTypeIn.classList.toggle("active", editingTxType === "in");
+  }
+
+  function openEditTxModal(item) {
+    editingTxId = item.id;
+    editingTxType = item.type === "in" ? "in" : "out";
+    updateEditTxTypeBtns();
+    fillEditTxSelects(editingTxType, item.category, item.method);
+    editTxDate.value = item.date || todayStr();
+    editTxAmount.value = Number(item.amount || 0).toLocaleString("ko-KR");
+    editTxMemo.value = item.memo || "";
+    editTxBackdrop.classList.add("open");
+  }
+
+  function closeEditTxModal() {
+    editTxBackdrop.classList.remove("open");
+    editingTxId = null;
+  }
+
+  editTxTypeOut.onclick = () => {
+    editingTxType = "out";
+    updateEditTxTypeBtns();
+    fillEditTxSelects("out", getCatsFor("out")[0], editTxMethod.value);
+  };
+  editTxTypeIn.onclick = () => {
+    editingTxType = "in";
+    updateEditTxTypeBtns();
+    fillEditTxSelects("in", getCatsFor("in")[0], editTxMethod.value);
+  };
+  editTxAmount.addEventListener("input", () => {
+    const n = parseNum(editTxAmount.value);
+    editTxAmount.value = n > 0 ? n.toLocaleString("ko-KR") : "";
+  });
+
+  document.getElementById("closeEditTxModalBtn").onclick = closeEditTxModal;
+  document.getElementById("cancelEditTxBtn").onclick = closeEditTxModal;
+  editTxBackdrop.onclick = (e) => {
+    if (e.target.id === "editTxModalBackdrop") closeEditTxModal();
+  };
+  document.getElementById("saveEditTxBtn").onclick = () => {
+    if (!editingTxId) return;
+    const raw = safeGet(TX_PREFIX + editingTxId);
+    if (!raw) return closeEditTxModal();
+    const amt = parseNum(editTxAmount.value);
+    if (amt <= 0) {
+      showToast("금액을 입력해 주세요!");
+      return;
+    }
+    try {
+      const obj = JSON.parse(raw);
+      obj.type = editingTxType;
+      obj.category = editTxCat.value;
+      obj.method = editTxMethod.value;
+      obj.date = editTxDate.value || obj.date;
+      obj.amount = amt;
+      obj.memo = editTxMemo.value.trim();
+      safeSet(TX_PREFIX + editingTxId, JSON.stringify(obj));
+      closeEditTxModal();
+      renderAll();
+      showToast("내역을 수정했어요! ✨");
+    } catch (e) {
+      closeEditTxModal();
+    }
+  };
 })();
 </script>
 <script>
