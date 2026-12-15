@@ -2802,22 +2802,22 @@
     if (e.target.id === "calModalBackdrop") closeCalModal();
   };
 
-  document.getElementById("prevMonth").onclick = () => {
-    if (viewYear === MIN_YEAR && viewMonth === 1) return;
-    viewMonth--;
-    if (viewMonth < 1) { viewMonth = 12; viewYear--; }
-    selectedDate = monthKey(viewYear, viewMonth) + "-01";
+  function shiftSelectedDate(deltaDays) {
+    const p = selectedDate.split("-");
+    const d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + deltaDays);
+    const ny = d.getFullYear();
+    if (ny < MIN_YEAR || ny > MAX_YEAR) return;
+    const nm = d.getMonth() + 1;
+    const nd = d.getDate();
+    viewYear = ny;
+    viewMonth = nm;
+    selectedDate = ny + "-" + pad2(nm) + "-" + pad2(nd);
     pendingDeleteId = null;
     renderAll();
-  };
-  document.getElementById("nextMonth").onclick = () => {
-    if (viewYear === MAX_YEAR && viewMonth === 12) return;
-    viewMonth++;
-    if (viewMonth > 12) { viewMonth = 1; viewYear++; }
-    selectedDate = monthKey(viewYear, viewMonth) + "-01";
-    pendingDeleteId = null;
-    renderAll();
-  };
+  }
+
+  document.getElementById("prevMonth").onclick = () => shiftSelectedDate(-1);
+  document.getElementById("nextMonth").onclick = () => shiftSelectedDate(1);
 
   document.getElementById("lvlYear").onclick = () => { calLevel = "year"; renderCalendar(); };
   document.getElementById("lvlMonth").onclick = () => { calLevel = "month"; renderCalendar(); };
